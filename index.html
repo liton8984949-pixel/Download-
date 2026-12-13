@@ -396,6 +396,43 @@
       }
     }
 
+    window.downloadProxyFile = async function (url) {
+      if (!url) return;
+      if (!url.includes("/api/stream")) {
+        window.open(url, "_blank", "noopener,noreferrer");
+        return;
+      }
+
+      setStatus(resolveStatus, "সার্ভার থেকে ফাইল ডাউনলোড শুরু করার চেষ্টা চলছে...", "warn");
+      try {
+        const res = await fetch(url);
+        const contentType = (res.headers.get("Content-Type") || "").toLowerCase();
+
+        if (!res.ok || contentType.includes("application/json")) {
+          let errMsg = `ডাউনলোড ব্লক হয়েছে (HTTP ${res.status})।`;
+          try {
+            const errData = await res.json();
+            if (errData && errData.error) errMsg = errData.error;
+          } catch {}
+          setStatus(resolveStatus, `${errMsg} — চাইলে 'Open' দিয়ে মূল লিংক খুলতে পারেন।`, "err");
+          return;
+        }
+
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = "video.mp4";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+        setStatus(resolveStatus, "ফাইল ডাউনলোড শুরু হয়েছে।", "ok");
+      } catch (err) {
+        setStatus(resolveStatus, `ডাউনলোড ব্যর্থ হয়েছে: ${err.message}`, "err");
+      }
+    };
+
     function renderLinks() {
       const items = loadLinks();
       countBadge.textContent = `${items.length}টি`;
@@ -407,7 +444,7 @@
 
       linkList.innerHTML = items.map((item, idx) => {
         const dlBtn = item.downloadUrl
-          ? `<a href="${escapeAttr(item.downloadUrl)}" download rel="noopener noreferrer" style="background:#22c55e;color:#052e16;font-weight:700;">Download</a>`
+          ? `<button type="button" onclick="downloadProxyFile('${escapeAttr(item.downloadUrl)}')" style="background:#22c55e;color:#052e16;font-weight:700;">Download</button>`
           : "";
 
         const attemptsHtml = Array.isArray(item.attempts) && item.attempts.length
