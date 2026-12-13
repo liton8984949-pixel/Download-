@@ -13,7 +13,9 @@
       --accent: #38bdf8;
       --accent-hover: #0284c7;
       --border: #334155;
+      --success: #22c55e;
       --warn: #f59e0b;
+      --err: #f87171;
     }
 
     * {
@@ -27,11 +29,11 @@
       background: var(--bg);
       color: var(--text);
       min-height: 100vh;
-      padding: 20px 14px 40px;
+      padding: 20px 14px 48px;
     }
 
     .container {
-      max-width: 680px;
+      max-width: 720px;
       margin: 0 auto;
     }
 
@@ -61,7 +63,7 @@
 
     .label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 8px;
     }
@@ -79,7 +81,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 12px 14px;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       outline: none;
     }
 
@@ -92,15 +94,20 @@
       color: #082f49;
       border: none;
       border-radius: 10px;
-      padding: 12px 18px;
-      font-size: 0.92rem;
+      padding: 11px 16px;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    button:hover {
+    button:hover:not(:disabled) {
       background: var(--accent-hover);
       color: #ffffff;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
     }
 
     button.secondary {
@@ -110,7 +117,7 @@
       font-weight: 600;
     }
 
-    button.secondary:hover {
+    button.secondary:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.06);
     }
 
@@ -121,12 +128,16 @@
       margin-top: 12px;
     }
 
-    .notice {
+    .status-bar {
       margin-top: 12px;
-      font-size: 0.83rem;
-      color: var(--warn);
+      font-size: 0.84rem;
       line-height: 1.45;
+      color: var(--muted);
     }
+
+    .status-ok { color: var(--success); }
+    .status-warn { color: var(--warn); }
+    .status-err { color: var(--err); }
 
     .list-title {
       font-size: 1rem;
@@ -145,9 +156,16 @@
       margin-bottom: 10px;
     }
 
+    .item-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
     .item-url {
-      font-size: 0.9rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      color: var(--accent);
       word-break: break-all;
       margin-bottom: 6px;
     }
@@ -155,6 +173,7 @@
     .item-meta {
       font-size: 0.8rem;
       color: var(--muted);
+      line-height: 1.45;
       margin-bottom: 10px;
     }
 
@@ -184,7 +203,23 @@
   <div class="container">
     <div class="header">
       <h1>Media Downloader Hub</h1>
-      <p>GitHub Pages থেকে সরাসরি চালানোর মতো ওয়েব ইন্টারফেস—লিংক সেভ করা, ডিরেক্ট ফাইল খোলা/ডাউনলোড করা এবং ভবিষ্যতের API যুক্ত করার জন্য প্রস্তুত।</p>
+      <p>GitHub Pages ফ্রন্টএন্ড + Render ব্যাকএন্ড API যুক্ত ওয়েব ইন্টারফেস।</p>
+    </div>
+
+    <div class="card">
+      <label class="label" for="backendUrl">Backend API URL</label>
+      <div class="input-row">
+        <input
+          id="backendUrl"
+          type="url"
+          value="https://media-downloader-api-uhy1.onrender.com"
+          autocomplete="off"
+        />
+        <button id="checkServerBtn" class="secondary" type="button">Check Server</button>
+      </div>
+      <div id="serverStatus" class="status-bar">
+        ব্যাকএন্ড URL প্রস্তুত। ফ্রি প্ল্যানে সার্ভার ঘুমন্ত থাকলে প্রথম চেক বা রিকোয়েস্টে ৩০–৬০ সেকেন্ড লাগতে পারে।
+      </div>
     </div>
 
     <div class="card">
@@ -196,7 +231,7 @@
           placeholder="https://example.com/video.mp4 অথবা যেকোনো লিংক"
           autocomplete="off"
         />
-        <button id="addBtn" type="button">Add Link</button>
+        <button id="resolveBtn" type="button">Resolve &amp; Save</button>
       </div>
 
       <div class="actions">
@@ -204,14 +239,12 @@
         <button id="clearBtn" class="secondary" type="button">সব লিস্ট ক্লিয়ার</button>
       </div>
 
-      <p class="notice">
-        নোট: GitHub Pages স্ট্যাটিক হোস্টিং হওয়ায় সরাসরি ফাইল/মিডিয়া লিংক ব্রাউজারে খোলা বা ডাউনলোড করা যায়; TikTok/YouTube-এর মতো সাইট থেকে সার্ভারের মাধ্যমে ভিডিও আনতে আলাদা ব্যাকএন্ড API যুক্ত করতে হবে।
-      </p>
+      <div id="resolveStatus" class="status-bar"></div>
     </div>
 
     <div class="card">
       <div class="list-title">
-        <span>সেভ করা লিংকসমূহ</span>
+        <span>প্রসেস ও সেভ করা লিংকসমূহ</span>
         <span id="countBadge" style="font-size:0.82rem;color:var(--muted);">0টি</span>
       </div>
       <div id="linkList"></div>
@@ -219,24 +252,42 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "gh_pages_media_links_v1";
+    const LINKS_KEY = "gh_pages_media_links_v2";
+    const BACKEND_KEY = "gh_pages_backend_url_v1";
+    const DEFAULT_BACKEND = "https://media-downloader-api-uhy1.onrender.com";
+
+    const backendInput = document.getElementById("backendUrl");
+    const checkServerBtn = document.getElementById("checkServerBtn");
+    const serverStatus = document.getElementById("serverStatus");
+
     const urlInput = document.getElementById("mediaUrl");
-    const addBtn = document.getElementById("addBtn");
+    const resolveBtn = document.getElementById("resolveBtn");
     const pasteBtn = document.getElementById("pasteBtn");
     const clearBtn = document.getElementById("clearBtn");
+    const resolveStatus = document.getElementById("resolveStatus");
+
     const linkList = document.getElementById("linkList");
     const countBadge = document.getElementById("countBadge");
 
+    function initBackendUrl() {
+      const saved = localStorage.getItem(BACKEND_KEY);
+      if (saved) backendInput.value = saved;
+    }
+
+    function getCleanBackendUrl() {
+      return backendInput.value.trim().replace(/\/+$/, "");
+    }
+
     function loadLinks() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        return JSON.parse(localStorage.getItem(LINKS_KEY) || "[]");
       } catch {
         return [];
       }
     }
 
     function saveLinks(items) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      localStorage.setItem(LINKS_KEY, JSON.stringify(items));
     }
 
     function isValidHttpUrl(value) {
@@ -245,6 +296,100 @@
         return parsed.protocol === "http:" || parsed.protocol === "https:";
       } catch {
         return false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function setStatus(el, text, type = "") {
+      el.className = "status-bar" + (type ? ` status-${type}` : "");
+      el.textContent = text;
+    }
+
+    async function checkServer() {
+      const base = getCleanBackendUrl();
+      if (!isValidHttpUrl(base)) {
+        setStatus(serverStatus, "সঠিক ব্যাকএন্ড URL দিন।", "err");
+        return;
+      }
+      localStorage.setItem(BACKEND_KEY, base);
+      checkServerBtn.disabled = true;
+      setStatus(serverStatus, "সার্ভারের সাথে সংযোগ যাচাই হচ্ছে...", "warn");
+
+      try {
+        const res = await fetch(`${base}/health`, { method: "GET" });
+        const data = await res.json();
+        if (res.ok && data.ok) {
+          setStatus(serverStatus, `সার্ভার লাইভ ও প্রস্তুত (${base})`, "ok");
+        } else {
+          setStatus(serverStatus, `সার্ভার সাড়া দিয়েছে কিন্তু স্ট্যাটাস HTTP ${res.status}`, "warn");
+        }
+      } catch (err) {
+        setStatus(serverStatus, `সার্ভারে পৌঁছানো যায়নি: ${err.message}`, "err");
+      } finally {
+        checkServerBtn.disabled = false;
+      }
+    }
+
+    async function resolveAndSave() {
+      const targetUrl = urlInput.value.trim();
+      const base = getCleanBackendUrl() || DEFAULT_BACKEND;
+
+      if (!isValidHttpUrl(targetUrl)) {
+        setStatus(resolveStatus, "অনুগ্রহ করে একটি সঠিক http:// বা https:// লিংক দিন।", "err");
+        return;
+      }
+
+      if (!isValidHttpUrl(base)) {
+        setStatus(resolveStatus, "ব্যাকএন্ড URL সঠিক নয়।", "err");
+        return;
+      }
+
+      localStorage.setItem(BACKEND_KEY, base);
+      resolveBtn.disabled = true;
+      setStatus(resolveStatus, "ব্যাকএন্ড সার্ভারে লিংক পাঠানো হচ্ছে...", "warn");
+
+      try {
+        const res = await fetch(`${base}/api/resolve`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url: targetUrl })
+        });
+        const data = await res.json();
+
+        if (!res.ok || !data.ok) {
+          setStatus(resolveStatus, data.error || `এরর: HTTP ${res.status}`, "err");
+          return;
+        }
+
+        const items = loadLinks();
+        items.unshift({
+          inputUrl: targetUrl,
+          title: data.title || targetUrl,
+          type: data.type || "unknown",
+          downloadUrl: data.downloadUrl || null,
+          resolvedUrl: data.resolvedUrl || targetUrl,
+          message: data.message || "",
+          addedAt: new Date().toLocaleString("bn-BD")
+        });
+        saveLinks(items);
+        urlInput.value = "";
+        setStatus(resolveStatus, "সার্ভার রেসপন্স পাওয়া গেছে এবং লিংক সেভ হয়েছে।", "ok");
+        renderLinks();
+      } catch (err) {
+        setStatus(resolveStatus, `রিকোয়েস্ট ব্যর্থ হয়েছে: ${err.message}`, "err");
+      } finally {
+        resolveBtn.disabled = false;
       }
     }
 
@@ -257,56 +402,39 @@
         return;
       }
 
-      linkList.innerHTML = items.map((item, idx) => `
-        <div class="item">
-          <div class="item-url">${escapeHtml(item.url)}</div>
-          <div class="item-meta">যুক্ত হয়েছে: ${escapeHtml(item.addedAt)}</div>
-          <div class="item-btns">
-            <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" style="background:#38bdf8;color:#082f49;font-weight:700;">Open</a>
-            <a href="${escapeAttr(item.url)}" download rel="noopener noreferrer" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:600;">Download</a>
-            <button type="button" class="secondary" onclick="copyLink(${idx})">Copy</button>
-            <button type="button" class="secondary" onclick="removeLink(${idx})">Delete</button>
+      linkList.innerHTML = items.map((item, idx) => {
+        const dlBtn = item.downloadUrl
+          ? `<a href="${escapeAttr(item.downloadUrl)}" download target="_blank" rel="noopener noreferrer" style="background:#22c55e;color:#052e16;font-weight:700;">Download</a>`
+          : "";
+
+        return `
+          <div class="item">
+            <div class="item-title">${escapeHtml(item.title)}</div>
+            <div class="item-url">${escapeHtml(item.inputUrl)}</div>
+            <div class="item-meta">
+              ধরন: ${escapeHtml(item.type)} | সময়: ${escapeHtml(item.addedAt)}
+              ${item.message ? `<br/>নোট: ${escapeHtml(item.message)}` : ""}
+            </div>
+            <div class="item-btns">
+              <a href="${escapeAttr(item.resolvedUrl || item.inputUrl)}" target="_blank" rel="noopener noreferrer" style="background:#38bdf8;color:#082f49;font-weight:700;">Open</a>
+              ${dlBtn}
+              <button type="button" class="secondary" onclick="copyLink(${idx})">Copy</button>
+              <button type="button" class="secondary" onclick="removeLink(${idx})">Delete</button>
+            </div>
           </div>
-        </div>
-      `).join("");
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replace(/'/g, "&#39;");
-    }
-
-    function addUrl() {
-      const val = urlInput.value.trim();
-      if (!isValidHttpUrl(val)) {
-        alert("অনুগ্রহ করে একটি সঠিক http:// বা https:// লিংক দিন।");
-        return;
-      }
-      const items = loadLinks();
-      items.unshift({
-        url: val,
-        addedAt: new Date().toLocaleString("bn-BD")
-      });
-      saveLinks(items);
-      urlInput.value = "";
-      renderLinks();
+        `;
+      }).join("");
     }
 
     window.copyLink = function (index) {
       const items = loadLinks();
       const target = items[index];
       if (!target) return;
-      navigator.clipboard?.writeText(target.url).then(() => {
-        alert("লিংক কপি হয়েছে!");
+      const toCopy = target.downloadUrl || target.inputUrl;
+      navigator.clipboard?.writeText(toCopy).then(() => {
+        setStatus(resolveStatus, "লিংক ক্লিপবোর্ডে কপি হয়েছে।", "ok");
       }).catch(() => {
-        alert("কপি করা যায়নি, লিংকটি ম্যানুয়ালি কপি করুন।");
+        setStatus(resolveStatus, "কপি করা যায়নি।", "warn");
       });
     };
 
@@ -317,9 +445,10 @@
       renderLinks();
     };
 
-    addBtn.addEventListener("click", addUrl);
+    checkServerBtn.addEventListener("click", checkServer);
+    resolveBtn.addEventListener("click", resolveAndSave);
     urlInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") addUrl();
+      if (e.key === "Enter") resolveAndSave();
     });
 
     pasteBtn.addEventListener("click", async () => {
@@ -327,7 +456,7 @@
         const text = await navigator.clipboard.readText();
         if (text) urlInput.value = text.trim();
       } catch {
-        alert("ক্লিপবোর্ড অ্যাক্সেস অনুমোদন দিন বা সরাসরি পেস্ট করুন।");
+        setStatus(resolveStatus, "ক্লিপবোর্ড অ্যাক্সেস অনুমোদন দিন বা সরাসরি পেস্ট করুন।", "warn");
       }
     });
 
@@ -338,7 +467,8 @@
       }
     });
 
+    initBackendUrl();
     renderLinks();
   </script>
 </body>
-  </html>
+</html>
