@@ -173,8 +173,9 @@
     .item-meta {
       font-size: 0.8rem;
       color: var(--muted);
-      line-height: 1.45;
+      line-height: 1.5;
       margin-bottom: 10px;
+      word-break: break-word;
     }
 
     .item-btns {
@@ -377,8 +378,10 @@
           inputUrl: targetUrl,
           title: data.title || targetUrl,
           type: data.type || "unknown",
+          methodUsed: data.methodUsed || "none",
           downloadUrl: data.downloadUrl || null,
           resolvedUrl: data.resolvedUrl || targetUrl,
+          attempts: Array.isArray(data.attempts) ? data.attempts : [],
           message: data.message || "",
           addedAt: new Date().toLocaleString("bn-BD")
         });
@@ -407,13 +410,18 @@
           ? `<a href="${escapeAttr(item.downloadUrl)}" download target="_blank" rel="noopener noreferrer" style="background:#22c55e;color:#052e16;font-weight:700;">Download</a>`
           : "";
 
+        const attemptsHtml = Array.isArray(item.attempts) && item.attempts.length
+          ? `<br/>ধাপসমূহ: ${item.attempts.map(a => escapeHtml(a)).join(" → ")}`
+          : "";
+
         return `
           <div class="item">
             <div class="item-title">${escapeHtml(item.title)}</div>
             <div class="item-url">${escapeHtml(item.inputUrl)}</div>
             <div class="item-meta">
-              ধরন: ${escapeHtml(item.type)} | সময়: ${escapeHtml(item.addedAt)}
+              ধরন: ${escapeHtml(item.type)} | মেথড: ${escapeHtml(item.methodUsed || "none")} | সময়: ${escapeHtml(item.addedAt)}
               ${item.message ? `<br/>নোট: ${escapeHtml(item.message)}` : ""}
+              ${attemptsHtml}
             </div>
             <div class="item-btns">
               <a href="${escapeAttr(item.resolvedUrl || item.inputUrl)}" target="_blank" rel="noopener noreferrer" style="background:#38bdf8;color:#082f49;font-weight:700;">Open</a>
