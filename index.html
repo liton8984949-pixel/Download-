@@ -407,7 +407,7 @@
 
       linkList.innerHTML = items.map((item, idx) => {
         const dlBtn = item.downloadUrl
-          ? `<a href="${escapeAttr(item.downloadUrl)}" download target="_blank" rel="noopener noreferrer" style="background:#22c55e;color:#052e16;font-weight:700;">Download</a>`
+          ? `<a href="${escapeAttr(item.downloadUrl)}" download rel="noopener noreferrer" style="background:#22c55e;color:#052e16;font-weight:700;">Download</a>`
           : "";
 
         const attemptsHtml = Array.isArray(item.attempts) && item.attempts.length
