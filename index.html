@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Media Downloader Hub</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --border: #334155;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+    }
+
+    .container {
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .header {
+      margin-bottom: 18px;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .header p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    input[type="url"] {
+      flex: 1 1 260px;
+      background: #0b1220;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input[type="url"]:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      background: var(--accent);
+      color: #082f49;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--accent-hover);
+      color: #ffffff;
+    }
+
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 600;
+    }
+
+    button.secondary:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .notice {
+      margin-top: 12px;
+      font-size: 0.83rem;
+      color: var(--warn);
+      line-height: 1.45;
+    }
+
+    .list-title {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .item {
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .item-url {
+      font-size: 0.9rem;
+      font-weight: 600;
+      word-break: break-all;
+      margin-bottom: 6px;
+    }
+
+    .item-meta {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .item-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .item-btns a,
+    .item-btns button {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+      text-decoration: none;
+    }
+
+    .empty {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-align: center;
+      padding: 18px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Media Downloader Hub</h1>
+      <p>GitHub Pages থেকে সরাসরি চালানোর মতো ওয়েব ইন্টারফেস—লিংক সেভ করা, ডিরেক্ট ফাইল খোলা/ডাউনলোড করা এবং ভবিষ্যতের API যুক্ত করার জন্য প্রস্তুত।</p>
+    </div>
+
+    <div class="card">
+      <label class="label" for="mediaUrl">মিডিয়া বা ফাইলের লিংক দিন</label>
+      <div class="input-row">
+        <input
+          id="mediaUrl"
+          type="url"
+          placeholder="https://example.com/video.mp4 অথবা যেকোনো লিংক"
+          autocomplete="off"
+        />
+        <button id="addBtn" type="button">Add Link</button>
+      </div>
+
+      <div class="actions">
+        <button id="pasteBtn" class="secondary" type="button">Clipboard থেকে পেস্ট</button>
+        <button id="clearBtn" class="secondary" type="button">সব লিস্ট ক্লিয়ার</button>
+      </div>
+
+      <p class="notice">
+        নোট: GitHub Pages স্ট্যাটিক হোস্টিং হওয়ায় সরাসরি ফাইল/মিডিয়া লিংক ব্রাউজারে খোলা বা ডাউনলোড করা যায়; TikTok/YouTube-এর মতো সাইট থেকে সার্ভারের মাধ্যমে ভিডিও আনতে আলাদা ব্যাকএন্ড API যুক্ত করতে হবে।
+      </p>
+    </div>
+
+    <div class="card">
+      <div class="list-title">
+        <span>সেভ করা লিংকসমূহ</span>
+        <span id="countBadge" style="font-size:0.82rem;color:var(--muted);">0টি</span>
+      </div>
+      <div id="linkList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "gh_pages_media_links_v1";
+    const urlInput = document.getElementById("mediaUrl");
+    const addBtn = document.getElementById("addBtn");
+    const pasteBtn = document.getElementById("pasteBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const linkList = document.getElementById("linkList");
+    const countBadge = document.getElementById("countBadge");
+
+    function loadLinks() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveLinks(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function isValidHttpUrl(value) {
+      try {
+        const parsed = new URL(value);
+        return parsed.protocol === "http:" || parsed.protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+
+    function renderLinks() {
+      const items = loadLinks();
+      countBadge.textContent = `${items.length}টি`;
+
+      if (!items.length) {
+        linkList.innerHTML = `<div class="empty">এখনো কোনো লিংক যুক্ত করা হয়নি।</div>`;
+        return;
+      }
+
+      linkList.innerHTML = items.map((item, idx) => `
+        <div class="item">
+          <div class="item-url">${escapeHtml(item.url)}</div>
+          <div class="item-meta">যুক্ত হয়েছে: ${escapeHtml(item.addedAt)}</div>
+          <div class="item-btns">
+            <a href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer" style="background:#38bdf8;color:#082f49;font-weight:700;">Open</a>
+            <a href="${escapeAttr(item.url)}" download rel="noopener noreferrer" style="background:#1e293b;color:#f8fafc;border:1px solid #334155;font-weight:600;">Download</a>
+            <button type="button" class="secondary" onclick="copyLink(${idx})">Copy</button>
+            <button type="button" class="secondary" onclick="removeLink(${idx})">Delete</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/'/g, "&#39;");
+    }
+
+    function addUrl() {
+      const val = urlInput.value.trim();
+      if (!isValidHttpUrl(val)) {
+        alert("অনুগ্রহ করে একটি সঠিক http:// বা https:// লিংক দিন।");
+        return;
+      }
+      const items = loadLinks();
+      items.unshift({
+        url: val,
+        addedAt: new Date().toLocaleString("bn-BD")
+      });
+      saveLinks(items);
+      urlInput.value = "";
+      renderLinks();
+    }
+
+    window.copyLink = function (index) {
+      const items = loadLinks();
+      const target = items[index];
+      if (!target) return;
+      navigator.clipboard?.writeText(target.url).then(() => {
+        alert("লিংক কপি হয়েছে!");
+      }).catch(() => {
+        alert("কপি করা যায়নি, লিংকটি ম্যানুয়ালি কপি করুন।");
+      });
+    };
+
+    window.removeLink = function (index) {
+      const items = loadLinks();
+      items.splice(index, 1);
+      saveLinks(items);
+      renderLinks();
+    };
+
+    addBtn.addEventListener("click", addUrl);
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addUrl();
+    });
+
+    pasteBtn.addEventListener("click", async () => {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) urlInput.value = text.trim();
+      } catch {
+        alert("ক্লিপবোর্ড অ্যাক্সেস অনুমোদন দিন বা সরাসরি পেস্ট করুন।");
+      }
+    });
+
+    clearBtn.addEventListener("click", () => {
+      if (confirm("সব সেভ করা লিংক মুছে ফেলতে চান?")) {
+        saveLinks([]);
+        renderLinks();
+      }
+    });
+
+    renderLinks();
+  </script>
+</body>
+  </html>
